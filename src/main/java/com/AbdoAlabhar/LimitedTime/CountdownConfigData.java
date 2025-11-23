@@ -16,6 +16,7 @@ public class CountdownConfigData extends SavedData {
     private int countdownSeconds = 3600;
     private boolean isFrozenGlobally= true;
     private String globalTimezone = null;
+    private boolean showCountdown = true;
 
     // persisted player maps (keys are UUID strings)
     private final Map<String, Long> remainingMap = new HashMap<>();
@@ -117,6 +118,10 @@ public class CountdownConfigData extends SavedData {
     public void setTimeCountingStateGlobally(boolean isFrozenGlobally) {
         this.isFrozenGlobally = isFrozenGlobally;
     }
+
+    //-- Get/Set for showCountdown
+    public void setShowCountdown(boolean enabled) { showCountdown = enabled; }
+    public boolean getShowCountdown() { return showCountdown; }
 
     //Mark or reset last day joined
     public void markFirstJoin(UUID uuid) {

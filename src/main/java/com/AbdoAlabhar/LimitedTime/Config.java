@@ -35,6 +35,16 @@ public class Config
             .comment("A list of items to log on common setup.")
             .defineListAllowEmpty("items", List.of("minecraft:iron_ingot"), Config::validateItemName);
 
+
+
+    private static final ForgeConfigSpec.ConfigValue<String> PROGRESS_COLOR = BUILDER
+            .comment("Color to use for the progress bar")
+            .define("progressBarColor", "#FFFFFF", Config::isValidHexColor);
+
+
+
+
+
     static final ForgeConfigSpec SPEC = BUILDER.build();
 
     public static boolean logDirtBlock;
@@ -45,6 +55,17 @@ public class Config
     private static boolean validateItemName(final Object obj)
     {
         return obj instanceof final String itemName && ForgeRegistries.ITEMS.containsKey(new ResourceLocation(itemName));
+    }
+
+    private static boolean isValidHexColor(Object value) {
+        if (!(value instanceof String hex)) {
+            return false;
+        }
+
+        hex = hex.startsWith("#") ? hex.substring(1) : hex;
+
+        // Check if the value is either a 6 character RGB hex or 8 character RGBA hex
+        return hex.matches("^[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$");
     }
 
     @SubscribeEvent

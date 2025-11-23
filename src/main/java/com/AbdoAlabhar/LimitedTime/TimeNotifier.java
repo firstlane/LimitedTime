@@ -74,6 +74,12 @@ public class TimeNotifier {
         return isFrozen ? 1:0;
     }
 
+    //--Get/Set Show Countdown--
+    public void setShowCountdown(boolean enabled) {
+        if (savedConfig != null) savedConfig.setShowCountdown(enabled);
+    }
+    public boolean getShowCountdown() { return savedConfig == null || savedConfig.getShowCountdown(); }
+
     //--Reset All Countdowns
     public void resetAllCountdowns() {
         if (savedConfig == null) return;

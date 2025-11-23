@@ -2,6 +2,7 @@ package com.AbdoAlabhar.LimitedTime;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.commands.CommandSourceStack;
@@ -12,12 +13,40 @@ import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
+import java.sql.Time;
+
 @Mod.EventBusSubscriber
 public class CountdownCommands {
 
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         CommandDispatcher<CommandSourceStack> dispatcher = event.getDispatcher();
+
+        dispatcher.register(
+                Commands.literal("TimeControl")
+                        .requires(source -> source.hasPermission(0))
+                        .then(Commands.literal("showCountdown")
+                                .then(Commands.argument("enabled", BoolArgumentType.bool())
+                                        .executes(ctx -> {
+                                            boolean enabled = BoolArgumentType.getBool(ctx, "enabled");
+                                            TimeNotifier notifier = LimitedTime.getNotifier();
+                                            notifier.setShowCountdown(enabled);
+                                            ctx.getSource().sendSuccess(
+                                                    () -> {
+                                                        if (enabled) {
+                                                            return Component.literal("Enabled countdown overlay");
+                                                        }
+                                                        else {
+                                                            return Component.literal("Disabled countdown overlay");
+                                                        }
+                                                    },
+                                                    true
+                                            );
+                                            return 1;
+                                        })
+                                )
+                        )
+        );
 
         dispatcher.register(
                 Commands.literal("TimeControl")
