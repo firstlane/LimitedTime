@@ -9,6 +9,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.client.event.RegisterClientCommandsEvent;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -19,7 +20,7 @@ import java.sql.Time;
 public class CountdownCommands {
 
     @SubscribeEvent
-    public static void onRegisterCommands(RegisterCommandsEvent event) {
+    public static void onRegisterCommands(RegisterClientCommandsEvent event) {
         CommandDispatcher<CommandSourceStack> dispatcher = event.getDispatcher();
 
         dispatcher.register(
@@ -29,8 +30,9 @@ public class CountdownCommands {
                                 .then(Commands.argument("enabled", BoolArgumentType.bool())
                                         .executes(ctx -> {
                                             boolean enabled = BoolArgumentType.getBool(ctx, "enabled");
-                                            TimeNotifier notifier = LimitedTime.getNotifier();
-                                            notifier.setShowCountdown(enabled);
+                                            ClientTimeData.setOverlayEnabled(enabled);
+                                            //TimeNotifier notifier = LimitedTime.getNotifier();
+                                            //notifier.setShowCountdown(enabled);
                                             ctx.getSource().sendSuccess(
                                                     () -> {
                                                         if (enabled) {
@@ -47,6 +49,12 @@ public class CountdownCommands {
                                 )
                         )
         );
+    }
+
+
+    @SubscribeEvent
+    public static void onRegisterCommands(RegisterCommandsEvent event) {
+        CommandDispatcher<CommandSourceStack> dispatcher = event.getDispatcher();
 
         dispatcher.register(
                 Commands.literal("TimeControl")
